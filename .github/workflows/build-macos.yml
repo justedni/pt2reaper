@@ -1,0 +1,76 @@
+name: Build macOS
+
+on:
+  push:
+    branches: [ main, master ]
+    tags:
+      - 'v*'
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v7
+
+    # One binary for Apple Silicon and Intel Macs. std::filesystem needs macOS 10.15 or later.
+    - name: Configure project
+      run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15 "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DPT2REAPER_GUI=OFF
+
+    - name: Build
+      run: cmake --build build --config Release
+
+    # A .tar.gz keeps the program executable, which the artifact zip would not.
+    # COPYFILE_DISABLE keeps macOS from adding its ._ metadata files.
+    - name: Package
+      run: |
+        mkdir -p pt2reaper-macos
+        cp build/pt2reaper README.md LICENSE pt2reaper-macos/
+        chmod +x pt2reaper-macos/pt2reaper
+        COPYFILE_DISABLE=1 tar -czf pt2reaper-macos.tar.gz pt2reaper-macos
+
+    # Uploaded as it is, not zipped again; the artifact takes the file's name.
+    - name: Upload macOS artifact
+      uses: actions/upload-artifact@v7
+      with:
+        path: pt2reaper-macos.tar.gz
+        archive: false
+        retention-days: 90
+
+    - name: Install Qt
+      uses: jurplel/install-qt-action@v4
+      with:
+        version: '6.10.2'
+        host: 'mac'
+        target: 'desktop'
+        arch: 'clang_64'
+        cache: true
+
+    # The window is built separately: Qt 6.10 needs macOS 13 or later.
+    # The build runs macdeployqt, which copies the Qt frameworks into the app bundle.
+    - name: Configure GUI
+      run: cmake -S . -B build-gui -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" "-DCMAKE_PREFIX_PATH=$QT_ROOT_DIR"
+
+    - name: Build GUI
+      run: cmake --build build-gui --config Release --target pt2reaper_gui
+
+    # A disk image keeps the bundle's links and permissions, which the artifact zip would lose.
+    # The licenses and the Qt notice sit next to the app in the disk image.
+    - name: Package GUI
+      run: |
+        codesign --force --deep --sign - build-gui/pt2reaper_gui.app
+        mkdir -p pt2reaper-gui-macos
+        cp -R build-gui/pt2reaper_gui.app pt2reaper-gui-macos/
+        cp README.md LICENSE licenses/LGPL-3.0.txt build-gui/Qt-NOTICE.txt pt2reaper-gui-macos/
+        hdiutil create -volname pt2reaper -srcfolder pt2reaper-gui-macos -ov -format UDZO pt2reaper-gui-macos.dmg
+
+    - name: Upload macOS GUI artifact
+      uses: actions/upload-artifact@v7
+      with:
+        path: pt2reaper-gui-macos.dmg
+        archive: false
+        retention-days: 90

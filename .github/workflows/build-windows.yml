@@ -1,0 +1,63 @@
+name: Build Windows
+
+on:
+  push:
+    branches: [ main, master ]
+    tags:
+      - 'v*'
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v7
+
+    # aqtinstall 3.3.0, used by install-qt-action, cannot install Qt 6.11 on Windows yet.
+    - name: Install Qt
+      uses: jurplel/install-qt-action@v4
+      with:
+        version: '6.10.2'
+        host: 'windows'
+        target: 'desktop'
+        arch: 'win64_msvc2022_64'
+        cache: true
+
+    - name: Configure project
+      run: cmake -S . -B build -A x64 "-DCMAKE_PREFIX_PATH=$env:QT_ROOT_DIR"
+      shell: pwsh
+
+    - name: Build
+      run: cmake --build build --config Release
+
+    - name: Package
+      run: |
+        mkdir deploy
+        Copy-Item build/Release/pt2reaper.exe, README.md, LICENSE deploy/
+      shell: pwsh
+
+    # The build copies the Qt files the window needs next to pt2reaper_gui.exe.
+    - name: Package GUI
+      run: |
+        mkdir deploy-gui
+        Copy-Item build/Release/pt2reaper_gui.exe, build/Release/Qt6*.dll, README.md, LICENSE, licenses/LGPL-3.0.txt, build/Qt-NOTICE.txt deploy-gui/
+        Copy-Item -Recurse build/Release/platforms, build/Release/styles deploy-gui/
+      shell: pwsh
+
+    - name: Upload Windows artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: pt2reaper-windows
+        path: deploy/
+        retention-days: 90
+
+    - name: Upload Windows GUI artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: pt2reaper-gui-windows
+        path: deploy-gui/
+        retention-days: 90

@@ -1,0 +1,61 @@
+name: Build Linux
+
+on:
+  push:
+    branches: [ main, master ]
+    tags:
+      - 'v*'
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-linux:
+    # Ubuntu 24.04, so that both programs run on it and newer distributions (glibc 2.39, Qt 6.4 or later).
+    runs-on: ubuntu-24.04
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v7
+
+    # The distribution's Qt, so that the window runs with the Qt 6 package of the user's system.
+    - name: Install Qt
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y qt6-base-dev libgl-dev
+
+    - name: Configure project
+      run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+    - name: Build
+      run: cmake --build build --config Release
+
+    # A .tar.gz keeps the programs executable, which the artifact zip would not.
+    - name: Package
+      run: |
+        mkdir -p pt2reaper-linux
+        cp build/pt2reaper README.md LICENSE pt2reaper-linux/
+        chmod +x pt2reaper-linux/pt2reaper
+        tar -czf pt2reaper-linux.tar.gz pt2reaper-linux
+
+    - name: Package GUI
+      run: |
+        mkdir -p pt2reaper-gui-linux
+        cp build/pt2reaper_gui README.md LICENSE pt2reaper-gui-linux/
+        chmod +x pt2reaper-gui-linux/pt2reaper_gui
+        tar -czf pt2reaper-gui-linux.tar.gz pt2reaper-gui-linux
+
+    # Uploaded as they are, not zipped again; the artifact takes the file's name.
+    - name: Upload Linux artifact
+      uses: actions/upload-artifact@v7
+      with:
+        path: pt2reaper-linux.tar.gz
+        archive: false
+        retention-days: 90
+
+    - name: Upload Linux GUI artifact
+      uses: actions/upload-artifact@v7
+      with:
+        path: pt2reaper-gui-linux.tar.gz
+        archive: false
+        retention-days: 90

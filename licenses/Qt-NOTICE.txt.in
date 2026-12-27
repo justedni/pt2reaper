@@ -1,0 +1,15 @@
+pt2reaper_gui uses the Qt toolkit, version @Qt6_VERSION@ (https://www.qt.io).
+Qt is Copyright (C) The Qt Company Ltd. and other contributors.
+
+Qt is used under the GNU Lesser General Public License, version 3 (LGPL-3.0-only),
+in LGPL-3.0.txt. The LGPL supplements the GNU General Public License, version 3,
+in LICENSE.
+
+The Qt libraries are included unmodified, as separate files (DLLs on Windows,
+frameworks inside the app on macOS). You can replace them with your own build
+of the same Qt version.
+
+Qt's source code is available at https://download.qt.io/official_releases/qt/
+
+Qt includes third-party components under their own licenses, listed at
+https://doc.qt.io/qt-6/licenses-used-in-qt.html

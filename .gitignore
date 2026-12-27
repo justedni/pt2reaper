@@ -1,0 +1,8 @@
+build/
+data/
+__pycache__/
+*.bin
+*.RPP
+*.ptx
+*.ptf
+*.pts
