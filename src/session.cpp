@@ -110,6 +110,14 @@ SessionLayout readLayout(const PTFFormat& ptf)
         L.plugins.emplace_back(t.track, std::move(list));
     }
 
+    for (const auto& c : ptf.track_comments())
+    {
+        std::string text = c.comment;
+        std::replace(text.begin(), text.end(), '\r', ' ');
+        std::replace(text.begin(), text.end(), '\n', ' ');
+        L.comments.emplace_back(c.track, text);
+    }
+
     // Fades and crossfades; ptformat's track is the session channel.
     for (const PTFFormat::fade_t& f : ptf.fades())
     {

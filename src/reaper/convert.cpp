@@ -62,6 +62,17 @@ Sd2Scan scanSd2(const fs::path& session)
     return scan;
 }
 
+// Track comments, for the project notes
+static std::string commentNotes(const SessionLayout& layout)
+{
+    if (layout.comments.empty())
+        return {};
+    std::string s = "Pro Tools track comments:\n\n";
+    for (const auto& [track, comment] : layout.comments)
+        s += track + ": " + comment + "\n";
+    return s;
+}
+
 // The inserts of each track, for the project notes
 static std::string pluginNotes(const SessionLayout& layout)
 {
@@ -125,7 +136,12 @@ Result convert(const fs::path& session, const Options& options)
         r.status = Result::Status::WriteFailed;
         return r;
     }
-    f << renderRpp(tracks, master, r.sampleRate, layout.tempo, layout.markers, pluginNotes(layout));
+    std::string notes = commentNotes(layout);
+    const std::string plugins = pluginNotes(layout);
+    if (!notes.empty() && !plugins.empty())
+        notes += "\n";
+    notes += plugins;
+    f << renderRpp(tracks, master, r.sampleRate, layout.tempo, layout.markers, notes);
     f.close();
 
     r.status = Result::Status::Converted;
@@ -146,6 +162,8 @@ Result convert(const fs::path& session, const Options& options)
     }
     r.markersWithoutPosition = layout.markersWithoutPosition;
     r.markerComments = layout.markerComments;
+    r.trackComments = layout.comments.size();
+    r.swsTrackNotes = options.swsTrackNotes;
     r.pluginTracks = layout.plugins.size();
     for (const auto& p : layout.plugins)
         r.plugins += p.second.size();
@@ -200,6 +218,10 @@ std::string summary(const Result& r)
             s += ", " + to_string(r.markerComments) + " comment(s) left out (REAPER markers have none)";
         s += "\n";
     }
+
+    if (r.trackComments)
+        s += "  " + to_string(r.trackComments) + " track comment(s), listed in the project notes"
+           + (r.swsTrackNotes ? " and saved as SWS track notes" : "") + "\n";
 
     if (r.plugins)
         s += "  " + to_string(r.plugins) + " plugin(s) on " + to_string(r.pluginTracks)

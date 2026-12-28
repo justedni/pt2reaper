@@ -281,6 +281,18 @@ std::vector<OutTrack> buildTracks(const PTFFormat& ptf, const SessionLayout& lay
             if (!doneMidi.count(m)) st.dropped.insert(m);
     }
 
+    if (options.swsTrackNotes)
+    {
+        for (const auto& [name, comment] : layout.comments)
+        {
+            auto h = head.find(name);
+            if (h != head.end())
+                out[h->second].comment = comment;
+            else if (name == master.name)
+                master.comment = comment;
+        }
+    }
+
     // Routing: an output to a bus feeds the aux tracks listening to it instead
     // of the master, and sends feed them too.
     if (options.copyRouting)

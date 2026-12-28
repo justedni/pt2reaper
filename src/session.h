@@ -130,6 +130,7 @@ struct SessionLayout
     size_t markerComments = 0;
     struct Plugin { int slot; std::string name; bool active; bool multiMono; }; // slot 0 = insert A
     std::vector<std::pair<std::string, std::vector<Plugin>>> plugins; // inserts by track, in session order
+    std::vector<std::pair<std::string, std::string>> comments;     // track name -> comment (one line), in session order
 };
 
 SessionLayout readLayout(const PTFFormat& ptf);

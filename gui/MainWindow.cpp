@@ -59,6 +59,7 @@ MainWindow::MainWindow(QWidget* parent)
     ui.copyAutomationCheckBox->setChecked(defaults.copyAutomation);
     ui.copyClipGainCheckBox->setChecked(defaults.copyClipGain);
     ui.copyRoutingCheckBox->setChecked(defaults.copyRouting);
+    ui.swsNotesCheckBox->setChecked(defaults.swsTrackNotes);
 
     ui.sessionTree->header()->setSectionResizeMode(SessionColumn, QHeaderView::Stretch);
     ui.sessionTree->header()->setSectionResizeMode(ResultColumn, QHeaderView::ResizeToContents);
@@ -148,6 +149,7 @@ reaper::Options MainWindow::options() const
     o.copyAutomation = ui.copyAutomationCheckBox->isChecked();
     o.copyClipGain = ui.copyClipGainCheckBox->isChecked();
     o.copyRouting = ui.copyRoutingCheckBox->isChecked();
+    o.swsTrackNotes = ui.swsNotesCheckBox->isChecked();
     return o;
 }
 

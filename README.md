@@ -31,6 +31,7 @@ Session parsing uses [ptformat](https://github.com/zamaudio/ptformat), the libra
 - **Media lookup:** `Audio Files/`, `Fade Files/`, `Rendered Files/` and the session folder first, then a case-insensitive search of the whole session folder. Names stored without an extension (Pro Tools 5 era), or ending in `.L` or `.R`, are tried with `.wav`, `.aif`, `.aiff`, `.bwf` and `.mxf`. REAPER asks you to locate any missing file when you open the project.
 - **Sound Designer II files** are converted to WAV in an `Audio Files (WAV)` folder next to the session, if you choose to, losslessly (your original SD2 files are untouched). By default, only the files that are used in the session are converted, but you can also convert the unused ones.
 - **Sessions without an extension** are found by their header.
+- **Track comments** are listed in the REAPER project's notes. If you have the [SWS extension](https://www.sws-extension.org), an option (off by default) also saves them as its track notes. Without SWS, REAPER shows a warning when it opens a project that has them.
 - **Plugins:** each track's inserts, by slot, are listed in the REAPER project's notes, with inactive and multi-mono ones marked. Their settings are not converted.
 
 ptformat reads sessions it identifies as Pro Tools 5 to 12, which includes current `.ptx` files. Sessions saved on PowerPC Macs (big-endian) are read too.
@@ -75,6 +76,7 @@ pt2reaper "MySong/MySong.ptx"        # -> MySong/MySong.RPP
 pt2reaper /Volumes/Sessions          # converts every session found, recursively
 pt2reaper --convert-sd2 OldSongs     # also converts the SD2 files the sessions use to WAV
 pt2reaper --convert-all-sd2 OldSongs # same, plus the unused SD2 files in the same folders
+pt2reaper --sws-notes MySong.ptx     # also saves track comments as SWS track notes
 ```
 
 - An existing `.RPP` is never overwritten.

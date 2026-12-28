@@ -22,6 +22,7 @@ struct EnvPoint
 struct OutTrack
 {
     std::string name;
+    std::string comment; // written as an SWS track note
     double pan = 0.0;
     double volume = 1.0; // linear
     bool mute = false;
@@ -60,7 +61,7 @@ std::string fmtSeconds(double v);
 uint32_t rppColor(uint32_t rgb);
 
 // The whole project: the master (when master.name is set), tempo map, markers
-// and regions, then the tracks with their items.
+// and regions, then the tracks with their items and comments.
 std::string renderRpp(const std::vector<OutTrack>& tracks, const OutTrack& master, int64_t sr, const TempoMap& tempo,
                       const std::vector<Marker>& markers, const std::string& notes);
 

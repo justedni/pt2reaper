@@ -43,6 +43,8 @@ struct Result
     size_t regions = 0;
     size_t plugins = 0;
     size_t pluginTracks = 0;
+    size_t trackComments = 0;
+    bool swsTrackNotes = false;
     size_t markersWithoutPosition = 0;
     size_t markerComments = 0;
     Stats stats;

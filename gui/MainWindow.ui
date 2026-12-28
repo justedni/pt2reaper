@@ -190,6 +190,16 @@
          </item>
         </layout>
        </item>
+       <item>
+        <widget class="QCheckBox" name="swsNotesCheckBox">
+         <property name="toolTip">
+          <string>Track comments are always listed in the project notes. Without SWS, REAPER warns about the track notes when it opens the project.</string>
+         </property>
+         <property name="text">
+          <string>Save track comments as track notes (needs the SWS extension)</string>
+         </property>
+        </widget>
+       </item>
       </layout>
      </widget>
     </item>

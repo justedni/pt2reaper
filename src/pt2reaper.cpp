@@ -14,10 +14,11 @@
 // Source layout: the files in src/ read the session (session, clips, media)
 // for any target DAW; src/reaper/ writes the REAPER project.
 //
-// Usage:  pt2reaper [--convert-sd2 | --convert-all-sd2] <session.ptx | folder> [more sessions or folders...]
+// Usage:  pt2reaper [--convert-sd2 | --convert-all-sd2] [--sws-notes] <session.ptx | folder> [more sessions or folders...]
 //         A folder is scanned recursively for Pro Tools sessions.
 //         --convert-sd2 converts the Sound Designer II files the sessions use to WAV
 //         --convert-all-sd2 also converts the other SD2 files in their folders
+//         --sws-notes also saves track comments as SWS track notes
 //         pt2reaper --version prints the version.
 
 #include "finder.h"
@@ -36,12 +37,14 @@ int main(int argc, char** argv)
     if (argc < 2)
     {
         std::printf("pt2reaper %s - write a REAPER project next to a Pro Tools session\n"
-                    "usage: pt2reaper [--convert-sd2 | --convert-all-sd2] <session.ptx|.ptf|.pts | folder> [...]\n"
+                    "usage: pt2reaper [--convert-sd2 | --convert-all-sd2] [--sws-notes] <session.ptx|.ptf|.pts | folder> [...]\n"
                     "       folders are scanned recursively for sessions\n"
                     "       --convert-sd2: convert the Sound Designer II files the sessions use\n"
                     "       to WAV (REAPER can't play SD2)\n"
                     "       --convert-all-sd2: also convert the other SD2 files in their folders,\n"
-                    "       which no clip uses\n", PT2REAPER_VERSION);
+                    "       which no clip uses\n"
+                    "       --sws-notes: also save track comments as track notes for the SWS\n"
+                    "       extension (without SWS, REAPER warns about them)\n", PT2REAPER_VERSION);
         return 1;
     }
 
@@ -64,6 +67,11 @@ int main(int argc, char** argv)
         {
             options.convertSd2 = true;
             options.convertUnusedSd2 = true;
+            continue;
+        }
+        if (std::strcmp(argv[i], "--sws-notes") == 0)
+        {
+            options.swsTrackNotes = true;
             continue;
         }
         fs::path p = utf8ToPath(argv[i]);

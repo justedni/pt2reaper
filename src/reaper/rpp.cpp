@@ -123,8 +123,19 @@ std::string renderRpp(const std::vector<OutTrack>& tracks, const OutTrack& maste
         if (m.selection)
             o << "  MARKER " << m.number << " " << fmtSeconds(m.end) << " \"\" 1\n";
     }
+    // Track comments, as the SWS extension's track notes. It finds a track by its
+    // GUID, all zeros for the master.
+    std::string trackNotes;
+    auto addTrackNote = [&](const std::string& guid, const std::string& comment)
+    {
+        if (!comment.empty())
+            trackNotes += "    <S&M_TRACKNOTES " + guid + "\n      |" + comment + "\n    >\n";
+    };
+    addTrackNote("{00000000-0000-0000-0000-000000000000}", master.comment);
     for (const auto& t : tracks)
     {
+        const std::string guid = newGuid();
+        addTrackNote(guid, t.comment);
         int isbusA = 0, isbusB = 0;
         if (t.folderDepth == 1)
         {
@@ -136,7 +147,7 @@ std::string renderRpp(const std::vector<OutTrack>& tracks, const OutTrack& maste
             isbusA = 2;
             isbusB = -1;
         }
-        o << "  <TRACK " << newGuid() << "\n"
+        o << "  <TRACK " << guid << "\n"
           << "    NAME " << rppQuote(t.name) << "\n";
         // Grey is the same in REAPER's RGB and BGR color orders; 0x1000000 = custom color.
         if (t.grey)
@@ -152,7 +163,7 @@ std::string renderRpp(const std::vector<OutTrack>& tracks, const OutTrack& maste
         if (t.height > 0)
             o << "    TRACKHEIGHT " << t.height << " 0\n";
         o << "    NCHAN 2\n"
-          << "    TRACKID " << newGuid() << "\n";
+          << "    TRACKID " << guid << "\n";
         if (!t.mainSend)
             o << "    MAINSEND 0 0\n";
         // Mode 0 post-fader, 3 pre-fader (post-FX); channels 1-2 to 1-2. A
@@ -172,6 +183,8 @@ std::string renderRpp(const std::vector<OutTrack>& tracks, const OutTrack& maste
             o << it;
         o << "  >\n";
     }
+    if (!trackNotes.empty())
+        o << "  <EXTENSIONS\n" << trackNotes << "  >\n";
     o << ">\n";
     return o.str();
 }

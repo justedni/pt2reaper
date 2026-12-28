@@ -53,6 +53,10 @@ struct Options
     // that bus (Pro Tools 7 and later), pre- or post-fader.
     bool copyRouting = true;
 
+    // Also save track comments as track notes for the SWS extension. Without
+    // SWS, REAPER warns about them when it opens the project.
+    bool swsTrackNotes = false;
+
     // Convert the Sound Designer II files the session uses, to WAV files
     // in kSd2Folder. Off, the project refers to the SD2 files.
     bool convertSd2 = false;

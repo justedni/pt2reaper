@@ -10,7 +10,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(FetchContent)
 FetchContent_Declare(ptformat
     GIT_REPOSITORY https://github.com/justedni/ptformat.git
-    GIT_TAG 4c831b1b1032658e8bb1fca0ee0a7dfb9be3a8e0)
+    GIT_TAG 87ba6402f09b9c9287ad84fe760bc753696cbfce)
 FetchContent_MakeAvailable(ptformat)
 
 add_library(ptformat STATIC ${ptformat_SOURCE_DIR}/ptformat.cc)
