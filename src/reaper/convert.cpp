@@ -62,14 +62,14 @@ Sd2Scan scanSd2(const fs::path& session)
     return scan;
 }
 
-// Track comments, for the project notes
-static std::string commentNotes(const SessionLayout& layout)
+// Track or marker comments, for the project notes
+static std::string commentNotes(const std::string& title, const std::vector<std::pair<std::string, std::string>>& comments)
 {
-    if (layout.comments.empty())
+    if (comments.empty())
         return {};
-    std::string s = "Pro Tools track comments:\n\n";
-    for (const auto& [track, comment] : layout.comments)
-        s += track + ": " + comment + "\n";
+    std::string s = title + "\n\n";
+    for (const auto& [name, comment] : comments)
+        s += name + ": " + comment + "\n";
     return s;
 }
 
@@ -136,11 +136,14 @@ Result convert(const fs::path& session, const Options& options)
         r.status = Result::Status::WriteFailed;
         return r;
     }
-    std::string notes = commentNotes(layout);
-    const std::string plugins = pluginNotes(layout);
-    if (!notes.empty() && !plugins.empty())
-        notes += "\n";
-    notes += plugins;
+    std::string notes;
+    for (const std::string& part : {commentNotes("Pro Tools track comments:", layout.comments),
+                                    commentNotes("Pro Tools marker comments:", layout.markerComments), pluginNotes(layout)})
+    {
+        if (!notes.empty() && !part.empty())
+            notes += "\n";
+        notes += part;
+    }
     f << renderRpp(tracks, master, r.sampleRate, layout.tempo, layout.markers, notes);
     f.close();
 
@@ -161,7 +164,7 @@ Result convert(const fs::path& session, const Options& options)
         r.markers += m.selection ? 0 : 1;
     }
     r.markersWithoutPosition = layout.markersWithoutPosition;
-    r.markerComments = layout.markerComments;
+    r.markerComments = layout.markerComments.size();
     r.trackComments = layout.comments.size();
     r.swsTrackNotes = options.swsTrackNotes;
     r.pluginTracks = layout.plugins.size();
@@ -215,7 +218,7 @@ std::string summary(const Result& r)
         if (r.markersWithoutPosition)
             s += ", " + to_string(r.markersWithoutPosition) + " memory location(s) without a position skipped";
         if (r.markerComments)
-            s += ", " + to_string(r.markerComments) + " comment(s) left out (REAPER markers have none)";
+            s += ", " + to_string(r.markerComments) + " comment(s) listed in the project notes";
         s += "\n";
     }
 

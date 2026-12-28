@@ -40,6 +40,13 @@ static std::vector<AutoPoint> autoPoints(const PTFFormat::automation_t& a, doubl
     return out;
 }
 
+static std::string oneLine(std::string text)
+{
+    std::replace(text.begin(), text.end(), '\r', ' ');
+    std::replace(text.begin(), text.end(), '\n', ' ');
+    return text;
+}
+
 SessionLayout readLayout(const PTFFormat& ptf)
 {
     SessionLayout L;
@@ -111,12 +118,7 @@ SessionLayout readLayout(const PTFFormat& ptf)
     }
 
     for (const auto& c : ptf.track_comments())
-    {
-        std::string text = c.comment;
-        std::replace(text.begin(), text.end(), '\r', ' ');
-        std::replace(text.begin(), text.end(), '\n', ' ');
-        L.comments.emplace_back(c.track, text);
-    }
+        L.comments.emplace_back(c.track, oneLine(c.comment));
 
     // Fades and crossfades; ptformat's track is the session channel.
     for (const PTFFormat::fade_t& f : ptf.fades())
@@ -151,6 +153,8 @@ SessionLayout readLayout(const PTFFormat& ptf)
     // placed through the tempo map.
     for (const auto& m : ptf.markers())
     {
+        if (!m.comment.empty())
+            L.markerComments.emplace_back(std::to_string(m.number) + " " + oneLine(m.name), oneLine(m.comment));
         if (m.kind != 1 && m.kind != 2)
         {
             ++L.markersWithoutPosition;
@@ -163,8 +167,6 @@ SessionLayout readLayout(const PTFFormat& ptf)
         k.end = m.absolute ? m.end / sr : L.tempo.seconds((double)m.end);
         k.name = m.name;
         L.markers.push_back(k);
-        if (!m.comment.empty())
-            ++L.markerComments;
     }
     std::stable_sort(L.markers.begin(), L.markers.end(), [](const Marker& a, const Marker& b) { return a.start < b.start; });
 

@@ -127,7 +127,7 @@ struct SessionLayout
     std::map<std::string, TrackView> view;                         // by track name
     std::vector<Marker> markers;                                   // sorted by position
     size_t markersWithoutPosition = 0;                             // memory locations with no time
-    size_t markerComments = 0;
+    std::vector<std::pair<std::string, std::string>> markerComments; // "number name" -> comment (one line)
     struct Plugin { int slot; std::string name; bool active; bool multiMono; }; // slot 0 = insert A
     std::vector<std::pair<std::string, std::vector<Plugin>>> plugins; // inserts by track, in session order
     std::vector<std::pair<std::string, std::string>> comments;     // track name -> comment (one line), in session order
